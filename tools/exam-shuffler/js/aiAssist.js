@@ -1,7 +1,7 @@
 /* Gemini fallback: only anomalous question blocks, explicit consent, local label repair. */
 import {readDocx} from "./docx/docxReader.js";
 import {loadDocument,getDocumentBody,writeRawDocument} from "./docx/docxWriter.js";
-import {splitQuestions} from "./docx/questionSplitter.js";
+import {splitQuestions} from "./docx/questionSplitter.js?v=12.10.3";
 const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const M="http://schemas.openxmlformats.org/officeDocument/2006/math";
 const LETTERS=["A","B","C","D"];
