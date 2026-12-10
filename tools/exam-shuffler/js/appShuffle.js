@@ -10,13 +10,13 @@ import { sumPoints, pointText } from "./docx/cloMetadata.js?v=12.10.2";
 import { analyzeQuestions } from "./docx/answerExtractor.js?v=12.10.2";
 import { createNumberingResolver } from "./docx/numberingResolver.js";
 import { shuffleQuestions } from "./shuffle/questionShuffle.js";
-import { shuffleAllChoices } from "./shuffle/choiceShuffle.js";
+import { shuffleAllChoices } from "./shuffle/choiceShuffle.js?v=12.10.3";
 import { renumberAllQuestions } from "./shuffle/questionRenumber.js";
 import { buildExamSet } from "./shuffle/examBuilder.js";
 import { validateExamSet } from "./utils/validator.js";
 import { applyExamCodeToExam, updateExamCodeInZipParts } from "./docx/examCodeWriter.js";
 import { exportAnswerExcel } from "./excel/excelExporter.js";
-import { formatExamDocument } from "./docx/docxFormatter.js";
+import { formatExamDocument } from "./docx/docxFormatter.js?v=12.10.3";
 import { applyPageFooter } from "./docx/pageFooterWriter.js?v=12.6.62";
 
 function cloneNode(node) {
@@ -199,10 +199,19 @@ export async function processExamShuffling(
     }
 
     onProgress(42, `Đã xác nhận ${expectedQuestionCount} câu. Đang tạo ${examCodes.length} mã đề...`);
+    const w="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+    const attr=(n,k,d)=>{const raw=n?.getAttributeNS(w,k);return raw!=null&&raw!==""&&Number.isFinite(Number(raw))?Number(raw):d;};
+    const widths=Array.from(xmlDoc.getElementsByTagNameNS(w,"sectPr")).map(s=>{
+        const sz=s.getElementsByTagNameNS(w,"pgSz")[0],m=s.getElementsByTagNameNS(w,"pgMar")[0],cols=s.getElementsByTagNameNS(w,"cols")[0];
+        const total=attr(sz,"w",11907)-attr(m,"left",1134)-attr(m,"right",1134)-attr(m,"gutter",0);
+        const n=Math.max(1,attr(cols,"num",1));const explicit=Array.from(cols?.getElementsByTagNameNS(w,"col")||[]).map(c=>attr(c,"w",total));
+        return Math.max(1000,explicit.length?Math.min(...explicit):(total-(n-1)*attr(cols,"space",720))/n);
+    });
+    const answerWidth=widths.length?Math.min(...widths):9600;
     const questionSets = examCodes.map(() => {
         let processed = cloneQuestions(rawQuestions);
         if (options.shuffleQuestions !== false) processed = shuffleQuestions(processed);
-        if (options.shuffleChoices !== false) processed = shuffleAllChoices(processed);
+        if (options.shuffleChoices !== false) processed = shuffleAllChoices(processed,answerWidth,options.answerLayout||"auto");
         return renumberAllQuestions(processed);
     });
 
