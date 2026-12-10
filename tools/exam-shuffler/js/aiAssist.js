@@ -28,7 +28,7 @@ function editable(p,text,i){
 }
 async function readRows(file,count,questions){
  const zip=await readDocx(file),xml=await loadDocument(zip),body=getDocumentBody(xml);
- const all=Array.from(body.childNodes),blocks=splitQuestions(body,count).questionBlocks;
+ const blocks=splitQuestions(body,count).questionBlocks,all=Array.from(body.childNodes);
  const items=[];
  for(const q of questions){
   const block=blocks[q.sourceIndex-1];if(!block)continue;
