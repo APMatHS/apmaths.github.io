@@ -7,6 +7,8 @@
    - Với Word Numbering, chuyển nhãn động thành A./B./C./D. thật trước pipeline trộn.
 ===================================================== */
 
+import { parseCloMetadata } from "./cloMetadata.js?v=12.10.2";
+
 const W_NAMESPACE = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const M_NAMESPACE = "http://schemas.openxmlformats.org/officeDocument/2006/math";
 const REDS = new Set(["FF0000", "EE0000", "E60000", "D90000", "CC0000", "C00000", "RED"]);
@@ -256,6 +258,34 @@ function buildNumberedChoicePlan(questionNodes, numberingResolver) {
     return plan;
 }
 
+function buildMixedChoicePlan(nodes, literalRows, resolver) {
+    const plan = new Map();
+    if (!resolver?.available) return plan;
+    const events = [];
+    for (const node of nodes) {
+        const literal = literalRows.get(node);
+        if (literal) {
+            literal.segments.forEach(s => events.push({label:s.label}));
+            continue;
+        }
+        const info = resolver.resolve(node);
+        if (info?.isLetter && getParagraphText(node)) events.push({node,info});
+    }
+    if (events.length !== 4 || !events.some(e=>e.node)) return plan;
+    let previous = null;
+    for (let i=0;i<events.length;i++) {
+        const e=events[i];
+        if (e.label) {
+            if (e.label !== LABELS[i]) return new Map();
+            previous=null;
+        } else {
+            if ((!previous || previous.key!==e.info.key) && Number(e.info.start)!==i+1) return new Map();
+            plan.set(e.node,LABELS[i]);previous=e.info;
+        }
+    }
+    return plan;
+}
+
 function parseQuestionNumber(text) {
     let match = text.match(/^\s*(?:Câu|Question)\s*(\d+)(?=\s|$|[\.\:\)\-–—])/i);
     if (match) return Number(match[1]);
@@ -289,8 +319,7 @@ export function analyzeQuestion(questionInput, numberingResolver = null) {
 
     const fullText = questionNodes.map(getParagraphText).join("\n");
     result.number = parseQuestionNumber(fullText);
-    const cloMatch = fullText.match(/[\(\[]\s*CLO\s*(\d+)\s*[\)\]]/i);
-    if (cloMatch) result.clo = cloMatch[1];
+
 
     const literalRows = new Map();
     let literalChoiceCount = 0;
@@ -303,7 +332,7 @@ export function analyzeQuestion(questionInput, numberingResolver = null) {
 
     const numberedPlan = literalChoiceCount === 0
         ? buildNumberedChoicePlan(questionNodes, numberingResolver)
-        : new Map();
+        : buildMixedChoicePlan(questionNodes, literalRows, numberingResolver);
 
     let choicesStarted = false;
     for (const node of questionNodes) {
@@ -342,6 +371,11 @@ export function analyzeQuestion(questionInput, numberingResolver = null) {
     }
 
     result.stemText = result.stem.map(getParagraphText).filter(Boolean).join("\n");
+    const metadata = parseCloMetadata(result.stemText);
+    result.clo = metadata.clo;
+    result.points = metadata.points;
+    result.cloWarnings = metadata.warnings;
+    result.cloTags = metadata.tags;
     result.nodes = [
         ...result.stem,
         ...result.layoutRows.map(row => row.passthrough ? row.node : row.template),
