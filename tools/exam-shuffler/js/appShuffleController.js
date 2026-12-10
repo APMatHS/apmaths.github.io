@@ -3,10 +3,10 @@
    Exam Shuffler v2.11
 ===================================================== */
 
-import { analyzeExamSource, processExamShuffling } from "./appShuffle.js?v=12.10.1";
-import { offerAiAssist } from "./aiAssist.js?v=12.10.1";
+import { analyzeExamSource, processExamShuffling } from "./appShuffle.js?v=12.10.2";
+import { offerAiAssist } from "./aiAssist.js?v=12.10.2";
 import { exportZip } from "./zip/zipExporter.js";
-import { renderAnalysisPreview, collectManualOverrides } from "./preview/examPreview.js";
+import { renderAnalysisPreview, collectManualOverrides } from "./preview/examPreview.js?v=12.10.2";
 import { inferMetadataFromFile } from "./docx/metadataExtractor.js";
 import { exportBMForms } from "./export/bmFormsExporter.js?v=12.6.63";
 
@@ -166,6 +166,8 @@ async function runFormatCheck({autoAI = true} = {}) {
                 ${d.badChoiceCount ? `❌ Có <b>${d.badChoiceCount}</b> câu không đủ 4 phương án.<br>` : "✅ Mỗi câu có 4 phương án A/B/C/D.<br>"}
                 ${d.missingCorrect ? `⚠️ Có <b>${d.missingCorrect}</b> câu chưa xác định đúng 1 đáp án — chọn lại ở bên dưới.<br>` : "✅ Đã nhận diện đáp án đúng cho mọi câu.<br>"}
                 ${d.missingClo ? `ℹ️ Có <b>${d.missingClo}</b> câu chưa có CLO — CLO không bắt buộc.<br>` : "✅ Đã nhận diện CLO cho mọi câu.<br>"}
+                ${d.weightedQuestions ? `ℹ️ ${d.weightedQuestions}/${expectedQuestionCount} câu ghi điểm; ${d.totalExplicitPoints ? "tổng "+d.totalExplicitPoints+" điểm." : "thiếu dữ liệu điểm."}<br>` : ""}
+                ${d.cloWarnings ? `⚠️ ${d.cloWarnings} câu có CLO/điểm cần xác nhận.<br>` : ""}
                 ℹ️ Phát hiện ${d.detectedQuestionStarts} mốc giống đầu câu trong toàn tài liệu.
             `;
         }
@@ -245,6 +247,10 @@ if (processBtn) {
             const manualOverrides = collectManualOverrides(analysisPreview);
             validateOverrides(manualOverrides, expectedQuestionCount);
             if (includeBMForms?.checked) {
+                const q=lastAnalysis.questions||[];
+                const weighted=q.filter(x=>x.points);
+                if(q.some(x=>x.cloWarnings?.some(w=>/trọng số|điểm|phần trăm/i.test(w)))) throw new Error("Cần sửa trọng số điểm không rõ ràng trong đề gốc trước khi xuất BM06/BM08.");
+                if(weighted.length && (weighted.length!==q.length || weighted.some(x=>BigInt(x.points.numerator)*BigInt(q.length)!==10n*BigInt(x.points.denominator)))) throw new Error("BM06/BM08 hiện chỉ hỗ trợ điểm bằng nhau trên thang 10. Bỏ chọn BM để xuất Word/Excel có ghi trọng số gốc, hoặc sửa đề.");
                 const missingClo = manualOverrides.map((item, index) => item?.clo ? null : index + 1).filter(Boolean);
                 if (missingClo.length) throw new Error(`Muốn xuất BM08, cần nhập CLO cho câu: ${missingClo.slice(0, 12).join(", ")}${missingClo.length > 12 ? "..." : ""}.`);
             }
