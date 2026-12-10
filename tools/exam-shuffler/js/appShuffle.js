@@ -5,9 +5,9 @@
 
 import { readDocx } from "./docx/docxReader.js";
 import { loadDocument, getDocumentBody, updateDocumentBody, writeRawDocument } from "./docx/docxWriter.js";
-import { splitQuestions } from "./docx/questionSplitter.js?v=12.10.2";
+import { splitQuestions } from "./docx/questionSplitter.js?v=12.10.3";
 import { sumPoints, pointText } from "./docx/cloMetadata.js?v=12.10.2";
-import { analyzeQuestions } from "./docx/answerExtractor.js?v=12.10.2";
+import { analyzeQuestions } from "./docx/answerExtractor.js?v=12.10.3";
 import { createNumberingResolver } from "./docx/numberingResolver.js";
 import { shuffleQuestions } from "./shuffle/questionShuffle.js";
 import { shuffleAllChoices } from "./shuffle/choiceShuffle.js?v=12.10.3";
@@ -15,7 +15,7 @@ import { renumberAllQuestions } from "./shuffle/questionRenumber.js";
 import { buildExamSet } from "./shuffle/examBuilder.js";
 import { validateExamSet } from "./utils/validator.js";
 import { applyExamCodeToExam, updateExamCodeInZipParts } from "./docx/examCodeWriter.js";
-import { exportAnswerExcel } from "./excel/excelExporter.js";
+import { exportAnswerExcel } from "./excel/excelExporter.js?v=12.10.3";
 import { formatExamDocument } from "./docx/docxFormatter.js?v=12.10.3";
 import { applyPageFooter } from "./docx/pageFooterWriter.js?v=12.6.62";
 
