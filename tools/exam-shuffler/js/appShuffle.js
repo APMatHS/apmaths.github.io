@@ -5,8 +5,9 @@
 
 import { readDocx } from "./docx/docxReader.js";
 import { loadDocument, getDocumentBody, updateDocumentBody, writeRawDocument } from "./docx/docxWriter.js";
-import { splitQuestions } from "./docx/questionSplitter.js";
-import { analyzeQuestions } from "./docx/answerExtractor.js";
+import { splitQuestions } from "./docx/questionSplitter.js?v=12.10.2";
+import { sumPoints, pointText } from "./docx/cloMetadata.js?v=12.10.2";
+import { analyzeQuestions } from "./docx/answerExtractor.js?v=12.10.2";
 import { createNumberingResolver } from "./docx/numberingResolver.js";
 import { shuffleQuestions } from "./shuffle/questionShuffle.js";
 import { shuffleAllChoices } from "./shuffle/choiceShuffle.js";
@@ -124,6 +125,8 @@ export async function analyzeExamSource(fileInput, expectedQuestionCount) {
         stemText: q.stemText || "",
         clo: q.clo || "",
         correct: q.correct || "",
+        points: q.points || null,
+        cloWarnings: q.cloWarnings || [],
         correctCount: (q.choices || []).filter(c => c.correct).length,
         choicesFromNumbering: Boolean(q.choicesFromNumbering),
         choices: (q.choices || []).map(c => ({
@@ -143,9 +146,12 @@ export async function analyzeExamSource(fileInput, expectedQuestionCount) {
             footerNodes: parsed.footer.length,
             cloCounts: cloCounts(parsed.rawQuestions),
             numberingChoiceQuestions: parsed.rawQuestions.filter(q => q.choicesFromNumbering).length,
+            weightedQuestions: parsed.rawQuestions.filter(q => q.points).length,
+            totalExplicitPoints: pointText(sumPoints(parsed.rawQuestions.map(q=>q.points))),
+            cloWarnings: parsed.rawQuestions.filter(q=>q.cloWarnings?.length).length,
             missingClo: parsed.rawQuestions.filter(q => !q.clo).length,
             missingCorrect: parsed.rawQuestions.filter(q => (q.choices || []).filter(c => c.correct).length !== 1).length,
-            badChoiceCount: parsed.rawQuestions.filter(q => (q.choices || []).length !== 4).length
+            badChoiceCount: parsed.rawQuestions.filter(q => (q.choices || []).length !== 4 || new Set(q.choices.map(c=>c.label)).size !== 4 || q.choices.some(c=>! /^[A-D]$/.test(c.label))).length
         }
     };
 }
@@ -185,8 +191,8 @@ export async function processExamShuffling(
     onProgress(28, "Đang áp dụng các chỉnh sửa đáp án/CLO từ màn hình kiểm tra...");
     const rawQuestions = applyManualOverrides(parsed.rawQuestions, options.manualOverrides || []);
     const malformed = rawQuestions
-        .map((q, index) => ({ number: index + 1, choices: q.choices.length, correct: q.choices.filter(c => c.correct).length }))
-        .filter(row => row.choices !== 4 || row.correct !== 1);
+        .map((q, index) => ({ number: index + 1, choices: q.choices.length, distinct: new Set(q.choices.map(c=>c.label)).size, valid: q.choices.every(c=>/^[A-D]$/.test(c.label)), correct: q.choices.filter(c => c.correct).length }))
+        .filter(row => row.choices !== 4 || row.distinct !== 4 || !row.valid || row.correct !== 1);
     if (malformed.length > 0) {
         const sample = malformed.slice(0, 8).map(row => `Câu ${row.number}: ${row.choices} phương án, ${row.correct} đáp án đúng`).join("; ");
         throw new Error(`Đề chưa đạt kiểm tra trước khi trộn. ${sample}`);
