@@ -6,6 +6,8 @@
    - Nếu file chứa nhiều đề nối tiếp, chọn khối hợp lệ bắt đầu từ Câu 1.
 ===================================================== */
 
+import { normalizeSourceBody } from "./normalizeSource.js?v=12.10.2";
+
 const W_NAMESPACE = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const ELEMENT_NODE = typeof Node !== "undefined" ? Node.ELEMENT_NODE : 1;
 
@@ -198,6 +200,7 @@ export function splitQuestions(bodyNode, expectedQuestionCount = null) {
         return { headerNodes: [], questionBlocks: [], footerNodes: [], totalNodes: 0, detectedQuestionStarts: 0 };
     }
 
+    normalizeSourceBody(bodyNode);
     const nodes = Array.from(bodyNode.childNodes);
     const candidates = [];
 
