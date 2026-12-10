@@ -3,8 +3,8 @@
    Exam Shuffler v2.11
 ===================================================== */
 
-import { analyzeExamSource, processExamShuffling } from "./appShuffle.js?v=12.10.2";
-import { offerAiAssist } from "./aiAssist.js?v=12.10.2";
+import { analyzeExamSource, processExamShuffling } from "./appShuffle.js?v=12.10.3";
+import { offerAiAssist } from "./aiAssist.js?v=12.10.3";
 import { exportZip } from "./zip/zipExporter.js";
 import { renderAnalysisPreview, collectManualOverrides } from "./preview/examPreview.js?v=12.10.2";
 import { inferMetadataFromFile } from "./docx/metadataExtractor.js";
@@ -264,7 +264,7 @@ if (processBtn) {
             const { exams, docxFiles, excelBlob, diagnostics } = await processExamShuffling(
                 selectedFile,
                 examCodes,
-                { shuffleQuestions: true, shuffleChoices: true, expectedQuestionCount, manualOverrides },
+                { shuffleQuestions: true, shuffleChoices: true, expectedQuestionCount, manualOverrides, answerLayout: document.getElementById("answerLayout")?.value || "auto" },
                 (percent, message) => { setProgress(percent, message); log(message); }
             );
 
