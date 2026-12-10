@@ -57,11 +57,9 @@ function addProp(run, localName, value = null) {
 }
 
 function setNormalAnswerRun(run) {
-    removeProps(run, ["b", "bCs", "i", "iCs", "u", "color", "rStyle"]);
+    removeProps(run, ["b", "bCs", "u", "color", "rStyle"]);
     addProp(run, "b", "0");
     addProp(run, "bCs", "0");
-    addProp(run, "i", "0");
-    addProp(run, "iCs", "0");
     addProp(run, "u", "none");
     addProp(run, "color", "auto");
 }
@@ -101,7 +99,7 @@ function boldChoiceLabelInRun(run) {
     }
 
     // Trường hợp phổ biến: A. và nội dung nằm chung một w:t.
-    if (tNodes.length === 1 && run.parentNode) {
+    if (tNodes.length === 1 && run.parentNode && Array.from(run.childNodes).every(n=>n.nodeType!==1||["rPr","t"].includes(n.localName))) {
         const labelRun = run.cloneNode(true);
         const labelT = labelRun.getElementsByTagNameNS(W_NS, "t")[0];
         setTextNode(labelT, labelText);
@@ -180,7 +178,7 @@ function boldQuestionLabel(paragraph) {
 
         const splitIndex = labelEnd - start;
         const tNodes = run.getElementsByTagNameNS(W_NS, "t");
-        if (tNodes.length !== 1 || splitIndex <= 0 || splitIndex >= text.length) break;
+        if (tNodes.length !== 1 || splitIndex <= 0 || splitIndex >= text.length || Array.from(run.childNodes).some(n=>n.nodeType===1&&!["rPr","t"].includes(n.localName))) break;
 
         const labelRun = run.cloneNode(true);
         if (!setRunText(labelRun, text.slice(0, splitIndex))) break;
