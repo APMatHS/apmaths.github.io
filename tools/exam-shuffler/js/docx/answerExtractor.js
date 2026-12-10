@@ -176,6 +176,9 @@ function parseChoiceRow(paragraph) {
         if (label) starts.push({ index, label });
     });
     if (starts.length === 0) return null;
+    // If the normalizer could not safely separate a stem from options, do not discard its prefix.
+    const prefix=children.slice(0,starts[0].index);
+    if(prefix.some(n=>allText(n).trim() || n.getElementsByTagNameNS?.(W_NAMESPACE,"drawing").length || n.getElementsByTagNameNS?.(W_NAMESPACE,"object").length || n.namespaceURI===M_NAMESPACE)) return null;
 
     const segments = starts.map((start, idx) => {
         const end = idx + 1 < starts.length ? starts[idx + 1].index : children.length;
