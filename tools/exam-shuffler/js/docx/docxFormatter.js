@@ -18,10 +18,7 @@ function paragraphText(pNode) {
 
 function isAnswerParagraph(pNode) {
     const text = paragraphText(pNode);
-    return /(?:^|[\s\t])A\s*[\.\:\)]/.test(text) ||
-           /(?:^|[\s\t])B\s*[\.\:\)]/.test(text) ||
-           /(?:^|[\s\t])C\s*[\.\:\)]/.test(text) ||
-           /(?:^|[\s\t])D\s*[\.\:\)]/.test(text);
+    return /^\s*[A-D]\s*[\.\:\)]/.test(text);
 }
 
 function removeProps(run, names) {
