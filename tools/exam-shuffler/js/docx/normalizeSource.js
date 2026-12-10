@@ -28,7 +28,7 @@ function units(p){
 }
 function markerList(text){
  const found=[];
- const re=/(^|[\s\u00a0\uFFFC])([A-Da-d])\s*[.):：、](?=\s|[^0-9]|$)/g;
+ const re=/(^|[\s\u00a0\uFFFC])([A-Da-d])\s*[.):：、]/g;
  let m;while((m=re.exec(text))){
   const start=m.index+m[1].length;
   found.push({start,end:re.lastIndex,label:m[2].toUpperCase()});
@@ -50,7 +50,7 @@ export function planParagraph(text,previousQuestion=0,previousChoice=""){
  for(const m of questions){
   if(isLeading(text,m)){q=m.number;continue;}
   const preceding=choices.filter(c=>c.start<m.start).at(-1);
-  if(q>0&&m.number===q+1&&(preceding?.label==="D"||(!preceding&&previousChoice==="D"))){
+  if(q>0&&m.number===q+1&&preceding?.label==="D"){
    cuts.push({start:m.start,kind:"question",number:m.number});q=m.number;
   }
  }
@@ -111,6 +111,8 @@ function makePiece(p,map,from,to,cut){
   while(from<to&&/\s/.test(map.text[from]))from++;
  }
  const state={source:null,target:null};
+ // Boundary separators belong to the original layout, not to a choice body.
+ if(to<map.text.length){let tail=map.out.find(u=>u.end===to&&u.kind==="separator");while(tail){to=tail.start;tail=map.out.find(u=>u.end===to&&u.kind==="separator");}}
  for(const u of map.out)appendUnit(n,u,from,to,state);
  return n;
 }
@@ -127,7 +129,7 @@ export function normalizeSourceBody(body){
   const markers=markerList(map.text);
   if(plan.question!==previousQuestion){previousQuestion=plan.question;previousChoice="";}
   if(markers.length)previousChoice=markers.at(-1).label;
-  if(!plan.cuts.length||!isSafeToSplit(p))continue;
+  if(!previousQuestion||!plan.cuts.length||!isSafeToSplit(p))continue;
   // Preserve already-valid leading uppercase markers and original formatting when no split is needed.
   if(plan.cuts.length===1&&plan.cuts[0].kind==="choice"&&isLeading(map.text,plan.cuts[0])){
    const c=plan.cuts[0],u=map.out.find(x=>x.kind==="text"&&x.start<=c.start&&x.end>=c.end);
