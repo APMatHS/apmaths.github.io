@@ -5,7 +5,7 @@
 
 import { readDocx } from "./docxReader.js";
 import { loadDocument, getDocumentBody } from "./docxWriter.js";
-import { splitQuestions } from "./questionSplitter.js";
+import { splitQuestions } from "./questionSplitter.js?v=12.10.3";
 
 const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 
