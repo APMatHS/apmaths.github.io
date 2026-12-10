@@ -109,15 +109,20 @@
   <div id="analysisPreview" class="hidden mt-4"></div>
 </section>
 
+<section class="border rounded-xl p-4 bg-slate-50">
+  <label for="answerLayout" class="block font-semibold mb-2">Bố cục phương án khi xuất Word</label>
+  <select id="answerLayout" class="w-full border rounded-lg px-3 py-2 bg-white"><option value="auto">Tự động: 1, 2 hoặc 4 dòng (khuyến nghị)</option><option value="2">Tối đa 2 phương án mỗi dòng</option><option value="4">Mỗi phương án một dòng</option></select>
+  <p class="mt-2 text-xs text-slate-500">Phương án thụt 0,6 cm; ưu tiên xuống dòng khi có công thức phức tạp hoặc hình ảnh.</p>
+</section>
 <button id="processBtn" class="w-full py-4 rounded-xl bg-blue-600 hover:bg-blue-700 transition-colors text-white font-semibold shadow-lg shadow-blue-500/30">Bắt đầu trộn đề</button>
 
 <section><h2 class="font-semibold mb-3">Tiến trình</h2><div class="w-full bg-slate-200 rounded-full h-4 overflow-hidden"><div id="progressBar" class="bg-blue-600 h-4 transition-all duration-300" style="width:0%"></div></div><div id="statusText" class="mt-2 text-sm text-slate-600">Sẵn sàng.</div></section>
 <section><h2 class="font-semibold mb-3">Nhật ký</h2><div id="logContent" class="bg-slate-900 text-green-400 rounded-xl p-4 h-40 overflow-auto font-mono text-xs">Exam Shuffler v2.12</div></section>
 </div>
-<footer class="text-center text-slate-500 text-sm mt-8">Exam Shuffler v2.12<br>Runs completely in your browser.<br>No files are uploaded.</footer>
+<footer class="text-center text-slate-500 text-sm mt-8">Exam Shuffler v2.12<br>Xử lý DOCX trên trình duyệt.<br>AI chỉ nhận văn bản câu lỗi khi được đồng ý.</footer>
 </div>
 <script src="js/libs/jszip.min.js"></script>
 <script src="../../ai-clo/js/config.js?v=12.10.1"></script>
-<script type="module" src="js/appShuffleController.js?v=12.10.1"></script>
+<script type="module" src="js/appShuffleController.js?v=12.10.3"></script>
 </body>
 </html>
