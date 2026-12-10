@@ -42,7 +42,7 @@ function questionMarkers(text){
  return result;
 }
 const isLeading=(text,m)=>!text.slice(0,m.start).trim();
-export function planParagraph(text,previousQuestion=0,previousChoice=""){
+export function planParagraph(text,previousQuestion=0,previousChoice="",nextChoice=""){
  const cuts=[];let q=previousQuestion;
  const questions=questionMarkers(text),choices=markerList(text);
  // A mid-paragraph question is a boundary only if the preceding question has D,
@@ -68,7 +68,7 @@ export function planParagraph(text,previousQuestion=0,previousChoice=""){
   if(!consecutive||(!firstLeading&&!(beginsQuestion&&ms[0].label==="A")))continue;
   // Avoid interpreting "A." in a stem as an option unless it has a following option,
   // or is separated by a soft break/tab (represented as whitespace by caller).
-  if(!firstLeading&&ms.length===1)continue;
+  if(!firstLeading&&ms.length===1&&nextChoice!=="B")continue;
   for(const m of ms)cuts.push({...m,kind:"choice"});
  }
  return {cuts:cuts.sort((a,b)=>a.start-b.start),question:q};
@@ -122,10 +122,14 @@ function isSafeToSplit(p){
 }
 export function normalizeSourceBody(body){
  let previousQuestion=0,previousChoice="",changed=0;
- for(const p of kids(body)){
-  if(!is(p,"p"))continue;
+ const paragraphs=kids(body);
+ for(let pi=0;pi<paragraphs.length;pi++){
+  const p=paragraphs[pi];if(!is(p,"p"))continue;
   const map=units(p);if(!map.text.trim())continue;
-  const plan=planParagraph(map.text,previousQuestion,previousChoice);
+  const next=paragraphs.slice(pi+1).find(n=>n.nodeType===1);
+  const nt=is(next,"p")?units(next).text:"";
+  const nm=markerList(nt).find(m=>isLeading(nt,m));
+  const plan=planParagraph(map.text,previousQuestion,previousChoice,nm?.label||"");
   const markers=markerList(map.text);
   if(plan.question!==previousQuestion){previousQuestion=plan.question;previousChoice="";}
   if(markers.length)previousChoice=markers.at(-1).label;
