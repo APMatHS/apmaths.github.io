@@ -105,6 +105,7 @@
     <button id="checkFormatBtn" class="px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-medium transition-colors"><i class="fa-solid fa-magnifying-glass-check mr-2"></i>Kiểm tra định dạng</button>
   </div>
   <div id="checkList" class="bg-slate-50 border rounded-xl p-4 text-slate-500">⏳ Chưa phân tích đề...</div>
+  <p class="text-xs text-slate-500 mt-2">Đề chuẩn được xử lý tại trình duyệt, không gọi AI. Nếu phát hiện câu bất thường, Gemini chỉ nhận phần văn bản câu lỗi sau khi giảng viên đồng ý; mọi thay đổi đều cần xác nhận.</p>
   <div id="analysisPreview" class="hidden mt-4"></div>
 </section>
 
@@ -116,6 +117,7 @@
 <footer class="text-center text-slate-500 text-sm mt-8">Exam Shuffler v2.12<br>Runs completely in your browser.<br>No files are uploaded.</footer>
 </div>
 <script src="js/libs/jszip.min.js"></script>
-<script type="module" src="js/appShuffleController.js?v=12.6.63"></script>
+<script src="../../ai-clo/js/config.js?v=12.10.1"></script>
+<script type="module" src="js/appShuffleController.js?v=12.10.1"></script>
 </body>
 </html>
