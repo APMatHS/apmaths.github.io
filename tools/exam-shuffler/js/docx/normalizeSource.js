@@ -118,7 +118,7 @@ function makePiece(p,map,from,to,cut){
 }
 function isSafeToSplit(p){
  // Do not duplicate section breaks, bookmarks, tracked changes, fields or content controls.
- return !["sectPr","bookmarkStart","bookmarkEnd","commentRangeStart","commentRangeEnd","fldChar","instrText","sdt","ins","del","moveFrom","moveTo","permStart","permEnd"].some(k=>p.getElementsByTagNameNS(W,k).length);
+ return !["sectPr","numPr","bookmarkStart","bookmarkEnd","commentRangeStart","commentRangeEnd","fldChar","instrText","sdt","ins","del","moveFrom","moveTo","permStart","permEnd"].some(k=>p.getElementsByTagNameNS(W,k).length);
 }
 export function normalizeSourceBody(body){
  let previousQuestion=0,previousChoice="",changed=0;
