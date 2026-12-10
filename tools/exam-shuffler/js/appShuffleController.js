@@ -3,7 +3,8 @@
    Exam Shuffler v2.11
 ===================================================== */
 
-import { analyzeExamSource, processExamShuffling } from "./appShuffle.js?v=12.6.62";
+import { analyzeExamSource, processExamShuffling } from "./appShuffle.js?v=12.10.1";
+import { offerAiAssist } from "./aiAssist.js?v=12.10.1";
 import { exportZip } from "./zip/zipExporter.js";
 import { renderAnalysisPreview, collectManualOverrides } from "./preview/examPreview.js";
 import { inferMetadataFromFile } from "./docx/metadataExtractor.js";
@@ -141,9 +142,11 @@ async function tryAutoReadBMMetadata(expectedQuestionCount) {
     }
 }
 
-async function runFormatCheck() {
+async function runFormatCheck({autoAI = true} = {}) {
     if (!selectedFile) throw new Error("Vui lòng chọn file Word đề thi gốc.");
     const expectedQuestionCount = getExpectedQuestionCount();
+    const checkedFile = selectedFile;
+    invalidateAnalysis("Đang kiểm tra định dạng.");
     if (checkFormatBtn) {
         checkFormatBtn.disabled = true;
         checkFormatBtn.classList.add("opacity-60", "cursor-not-allowed");
@@ -151,7 +154,9 @@ async function runFormatCheck() {
     setProgress(5, "Đang phân tích định dạng đề...");
 
     try {
-        const analysis = await analyzeExamSource(selectedFile, expectedQuestionCount);
+        const analysis = await analyzeExamSource(checkedFile, expectedQuestionCount);
+        if (selectedFile !== checkedFile || Number(questionCountInput?.value) !== expectedQuestionCount) return;
+        for (const q of analysis.questions || []) if (q.correctCount !== 1) q.correct = "";
         lastAnalysis = analysis;
         lastAnalysisCount = expectedQuestionCount;
         const d = analysis.diagnostics;
@@ -168,6 +173,16 @@ async function runFormatCheck() {
         await tryAutoReadBMMetadata(expectedQuestionCount);
         log(`Kiểm tra định dạng: ${expectedQuestionCount} câu; thiếu đáp án ${d.missingCorrect}; thiếu CLO ${d.missingClo}.`);
         setProgress(20, "Đã phân tích xong. Hãy kiểm tra/sửa đáp án và CLO nếu cần.");
+        if (selectedFile === checkedFile && lastAnalysis === analysis && analysisPreview) {
+            void offerAiAssist({file: checkedFile, analysis, count: expectedQuestionCount, container: analysisPreview, auto: autoAI,
+                onRepair: async repaired => {
+                    if (selectedFile !== checkedFile || lastAnalysis !== analysis || Number(questionCountInput?.value) !== expectedQuestionCount || processBtn?.disabled) throw new Error("File hoặc cấu hình đã thay đổi. Hãy kiểm tra lại.");
+                    selectedFile = repaired;
+                    log("Đã áp dụng nhãn được xác nhận trên bản sao DOCX; file gốc không đổi.");
+                    await runFormatCheck({autoAI:false});
+                }
+            }).catch(error => log("AI hỗ trợ: " + error.message));
+        }
         return analysis;
     } finally {
         if (checkFormatBtn) {
@@ -217,6 +232,7 @@ if (checkFormatBtn) {
 if (processBtn) {
     processBtn.addEventListener("click", async () => {
         if (!selectedFile) { alert("Vui lòng chọn file Word đề thi gốc."); return; }
+        if (checkFormatBtn?.disabled) { alert("Đang kiểm tra định dạng, vui lòng kiểm tra lại sau khi hoàn tất."); return; }
         processBtn.disabled = true;
         processBtn.classList.add("opacity-60", "cursor-not-allowed");
         setProgress(0, "Bắt đầu kiểm tra đề...");
@@ -232,7 +248,7 @@ if (processBtn) {
                 const missingClo = manualOverrides.map((item, index) => item?.clo ? null : index + 1).filter(Boolean);
                 if (missingClo.length) throw new Error(`Muốn xuất BM08, cần nhập CLO cho câu: ${missingClo.slice(0, 12).join(", ")}${missingClo.length > 12 ? "..." : ""}.`);
             }
-            const badChoices = (lastAnalysis.questions || []).filter(q => (q.choices || []).length !== 4);
+            const badChoices = (lastAnalysis.questions || []).filter(q => { const labels = (q.choices || []).map(c => c.label); return labels.length !== 4 || new Set(labels).size !== 4 || labels.some(x => !/^[A-D]$/.test(x)); });
             if (badChoices.length) throw new Error(`Có ${badChoices.length} câu không đủ 4 phương án A/B/C/D. Cần sửa file Word trước khi trộn.`);
 
             log("====================================");
