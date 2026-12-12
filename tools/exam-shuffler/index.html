@@ -110,6 +110,16 @@
 </section>
 
 <section class="border rounded-xl p-4 bg-slate-50">
+  <div class="grid gap-3 md:grid-cols-2 mb-4">
+    <div><label for="wordProfile" class="block font-semibold mb-2">Định dạng đề thi Word</label>
+      <select id="wordProfile" class="w-full border rounded-lg px-3 py-2 bg-white"><option value="standard" selected>Chuẩn hóa trình bày (khuyến nghị)</option><option value="original">Giữ định dạng đề gốc tối đa</option><option value="compact">Tiết kiệm giấy</option></select>
+      <p class="text-xs text-slate-500 mt-1">Chuẩn hóa: Times New Roman 12, giãn dòng 1,1; tiết kiệm: cỡ 12, giãn dòng đơn. Giữ nội dung, công thức và phần hành chính.</p>
+    </div>
+    <div><label for="paperSize" class="block font-semibold mb-2">Khổ giấy</label>
+      <select id="paperSize" class="w-full border rounded-lg px-3 py-2 bg-white"><option value="original" selected>Giữ khổ giấy gốc</option><option value="a4">A4 (giữ lề và hướng giấy)</option></select>
+      <p class="text-xs text-slate-500 mt-1">Nếu tiêu đề là bảng cố định, nên giữ khổ gốc để tránh tràn lề.</p>
+    </div>
+  </div>
   <label for="answerLayout" class="block font-semibold mb-2">Bố cục phương án khi xuất Word</label>
   <select id="answerLayout" class="w-full border rounded-lg px-3 py-2 bg-white"><option value="auto">Tự động: 1, 2 hoặc 4 dòng (khuyến nghị)</option><option value="2">Tối đa 2 phương án mỗi dòng</option><option value="4">Mỗi phương án một dòng</option></select>
   <p class="mt-2 text-xs text-slate-500">Phương án thụt 0,6 cm; ưu tiên xuống dòng khi có công thức phức tạp hoặc hình ảnh.</p>
@@ -123,6 +133,6 @@
 </div>
 <script src="js/libs/jszip.min.js"></script>
 <script src="../../ai-clo/js/config.js?v=12.10.1"></script>
-<script type="module" src="js/appShuffleController.js?v=12.12.1"></script>
+<script type="module" src="js/appShuffleController.js?v=12.12.2"></script>
 </body>
 </html>

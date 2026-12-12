@@ -188,7 +188,7 @@ function estimateChoiceWidth(choice) {
     return units;
 }
 
-function chooseAutoLayout(choices, width=9600, mode="auto") {
+function chooseAutoLayout(choices, width=9600, mode="auto", targetFont=null) {
     if (!Array.isArray(choices) || choices.length !== 4) return 1;
     if (mode==="4" || choices.some(choice => containsComplexGraphic(choice.nodes) || hasExplicitBreak(choice.nodes))) return 1;
     const mathNames=new Set(["f","rad","m","nary","limlow","limupp","eqarr","d"]);
@@ -197,7 +197,7 @@ function chooseAutoLayout(choices, width=9600, mode="auto") {
     const widths = choices.map(estimateChoiceWidth);
     const scale=Math.min(1.4,Math.max(.35,(width-ANSWER_LEFT_INDENT)/9260));
     const maxFont=Math.max(24,...choices.flatMap(q=>(q.nodes||[]).flatMap(n=>Array.from(n.getElementsByTagNameNS?.(W_NAMESPACE,"sz")||[]).map(x=>Number(x.getAttributeNS(W_NAMESPACE,"val"))||24))));
-    const fontScale=24/maxFont;
+    const fontScale=24/(targetFont||maxFont);
     if (mode!=="2"&&widths.every(w => w <= ONE_LINE_SLOT_UNITS*scale*fontScale)) return 4;
     if (widths.every(w => w <= TWO_LINE_SLOT_UNITS*scale*fontScale)) return 2;
     return 1;
@@ -224,10 +224,10 @@ function appendChoiceToParagraph(paragraph, choice) {
     }
 }
 
-function buildAutoAnswerRows(question, choices, width, mode) {
+function buildAutoAnswerRows(question, choices, width, mode, targetFont) {
     const template = findAnswerTemplate(question, choices);
     if (!template) return [];
-    const slotCount = chooseAutoLayout(choices,width,mode);
+    const slotCount = chooseAutoLayout(choices,width,mode,targetFont);
     const rows = [];
     for (let start = 0; start < choices.length; start += slotCount) {
         const paragraph = template.cloneNode(true);
@@ -254,7 +254,7 @@ function buildRowsPreservingSpecialContent(question, choices, width) {
         if (!row.template || typeof row.template.cloneNode !== "function") continue;
         const paragraph = row.template.cloneNode(true);
         const slotCount = Math.max(1, Number(row.slotCount) || (row.choiceIndexes?.length ?? 1));
-        applyStandardAnswerLayout(paragraph, slotCount);
+        applyStandardAnswerLayout(paragraph, slotCount, width);
         for (let slot = 0; slot < slotCount; slot++) {
             const choice = choices[cursor++];
             if (!choice) break;
@@ -266,17 +266,17 @@ function buildRowsPreservingSpecialContent(question, choices, width) {
     return rows;
 }
 
-function buildAnswerRows(question, choices, width, mode) {
+function buildAnswerRows(question, choices, width, mode, targetFont) {
     const layoutRows = Array.isArray(question.layoutRows) ? question.layoutRows : [];
     const hasPassthrough = layoutRows.some(row => row?.passthrough);
     let rows = hasPassthrough
         ? buildRowsPreservingSpecialContent(question, choices, width)
-        : buildAutoAnswerRows(question, choices, width, mode);
-    if (rows.length === 0 && choices.length === 4) rows = buildAutoAnswerRows(question, choices, width, mode);
+        : buildAutoAnswerRows(question, choices, width, mode, targetFont);
+    if (rows.length === 0 && choices.length === 4) rows = buildAutoAnswerRows(question, choices, width, mode, targetFont);
     return rows;
 }
 
-export function shuffleChoices(question, width=9600, mode="auto") {
+export function shuffleChoices(question, width=9600, mode="auto", targetFont=null) {
     if (!question || !Array.isArray(question.choices)) return question;
     if (question.choices.length !== 4) {
         throw new Error(`Question ${question.number || "unknown"}: cần đúng 4 phương án A/B/C/D, nhưng phát hiện ${question.choices.length}.`);
@@ -302,7 +302,7 @@ export function shuffleChoices(question, width=9600, mode="auto") {
 
     newQuestion.correct = correctChoices[0].label;
     newQuestion.choices = shuffledChoices;
-    const answerRows = buildAnswerRows(newQuestion, shuffledChoices, width, mode);
+    const answerRows = buildAnswerRows(newQuestion, shuffledChoices, width, mode, targetFont);
     const group=[...(question.stem||[]),...answerRows];
     // Keep short question blocks together; very long blocks may still span pages.
     const paragraphs=group.filter(n=>n?.namespaceURI===W_NAMESPACE&&n.localName==="p");
@@ -319,7 +319,7 @@ export function shuffleChoices(question, width=9600, mode="auto") {
     return newQuestion;
 }
 
-export function shuffleAllChoices(questions,width=9600,mode="auto") {
+export function shuffleAllChoices(questions,width=9600,mode="auto",targetFont=null) {
     if (!Array.isArray(questions)) throw new TypeError("questions phải là Array.");
-    return questions.map(q=>shuffleChoices(q,width,mode));
+    return questions.map(q=>shuffleChoices(q,width,mode,targetFont));
 }
