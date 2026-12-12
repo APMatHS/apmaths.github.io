@@ -3,7 +3,7 @@
    Exam Shuffler v2.11
 ===================================================== */
 
-import { analyzeExamSource, processExamShuffling } from "./appShuffle.js?v=12.12.1";
+import { analyzeExamSource, processExamShuffling } from "./appShuffle.js?v=12.12.2";
 import { offerAiAssist } from "./aiAssist.js?v=12.10.3";
 import { exportZip } from "./zip/zipExporter.js";
 import { renderAnalysisPreview, collectManualOverrides } from "./preview/examPreview.js?v=12.10.2";
@@ -264,7 +264,7 @@ if (processBtn) {
             const { exams, docxFiles, excelBlob, diagnostics } = await processExamShuffling(
                 selectedFile,
                 examCodes,
-                { shuffleQuestions: true, shuffleChoices: true, expectedQuestionCount, manualOverrides, answerLayout: document.getElementById("answerLayout")?.value || "auto" },
+                { shuffleQuestions: true, shuffleChoices: true, expectedQuestionCount, manualOverrides, answerLayout: document.getElementById("answerLayout")?.value || "auto", wordProfile: document.getElementById("wordProfile")?.value || "standard", paperSize: document.getElementById("paperSize")?.value || "original" },
                 (percent, message) => { setProgress(percent, message); log(message); }
             );
 
@@ -286,6 +286,7 @@ if (processBtn) {
                     ✅ Excel chuẩn 4 sheet: Đáp án, Đáp án ngang, Phân bố CLO, Đối chiếu đề.<br>
                     ✅ Phân bố CLO giữ kiểu liệt kê số câu theo từng mã đề; ${cloText}.<br>
                     ${docs.length ? "✅ Đã xuất BM06 và BM08 có đáp án/phân bố CLO theo từng mã đề.<br>" : ""}
+                    ✅ Định dạng Word: ${({original:"Theo đề gốc",standard:"Chuẩn hóa",compact:"Tiết kiệm giấy"})[diagnostics.wordProfile] || "Chuẩn hóa"}; ${diagnostics.paperSize==="a4"?"A4":"khổ giấy gốc"}.<br>
                     ✅ Mã đề được cập nhật; footer Đề xxx - Trang x/x dùng trường số trang tự động.
                 `;
             }
