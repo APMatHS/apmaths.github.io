@@ -3,7 +3,7 @@
    Exam Shuffler v2.11
 ===================================================== */
 
-import { analyzeExamSource, processExamShuffling } from "./appShuffle.js?v=12.10.3";
+import { analyzeExamSource, processExamShuffling } from "./appShuffle.js?v=12.12.1";
 import { offerAiAssist } from "./aiAssist.js?v=12.10.3";
 import { exportZip } from "./zip/zipExporter.js";
 import { renderAnalysisPreview, collectManualOverrides } from "./preview/examPreview.js?v=12.10.2";

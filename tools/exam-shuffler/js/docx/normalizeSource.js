@@ -19,7 +19,7 @@ function units(p){
    for(const c of kids(n)){
     if(is(c,"rPr"))continue;
     if(is(c,"t"))add(n,c,c.textContent||"","text");
-    else if(is(c,"tab")||is(c,"cr")||(is(c,"br")&&!c.getAttributeNS(W,"type")))add(n,c," ","separator");
+    else if(is(c,"tab")||is(c,"cr")||(is(c,"br")&&!c.getAttributeNS(W,"type")))add(n,c,is(c,"tab")?"\t":"\n","separator");
     else add(n,c,"\uFFFC","atomic");
    }
   }else if(n.nodeType===1)add(null,n,"\uFFFC","atomic");
@@ -50,7 +50,7 @@ export function planParagraph(text,previousQuestion=0,previousChoice="",nextChoi
  for(const m of questions){
   if(isLeading(text,m)){q=m.number;continue;}
   const preceding=choices.filter(c=>c.start<m.start).at(-1);
-  if(q>0&&m.number===q+1&&preceding?.label==="D"){
+  if(q>0&&m.number===q+1&&(preceding?.label==="D"||(!preceding&&previousChoice==="D"&&/[\n\t]\s*$/.test(text.slice(0,m.start))))){
    cuts.push({start:m.start,kind:"question",number:m.number});q=m.number;
   }
  }
@@ -65,7 +65,10 @@ export function planParagraph(text,previousQuestion=0,previousChoice="",nextChoi
   const beginsQuestion=questionMarkers(part).some(m=>isLeading(part,m));
   // Single inline A can follow an explicit stem. Multiple markers must be ordered.
   // Do not treat isolated B/C/D inside normal question text as boundaries.
-  if(!consecutive||(!firstLeading&&!(beginsQuestion&&ms[0].label==="A")))continue;
+  const hardBoundary=/[\n\t]\s*$/.test(part.slice(0,ms[0].start-from));
+  const fullSequence=ms.length===4&&ms[0].label==="A";
+  const followsStem=q>0&&!previousChoice&&ms[0].label==="A"&&(hardBoundary||fullSequence);
+  if(!consecutive||(!firstLeading&&!(ms[0].label==="A"&&(beginsQuestion||followsStem))))continue;
   // Avoid interpreting "A." in a stem as an option unless it has a following option,
   // or is separated by a soft break/tab (represented as whitespace by caller).
   if(!firstLeading&&ms.length===1&&nextChoice!=="B")continue;
