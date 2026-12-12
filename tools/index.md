@@ -44,6 +44,15 @@ description: Các công cụ hỗ trợ giảng dạy, quản lý CLO, xử lý 
                     <div class="open-tool">Mở công cụ →</div>
                 </a>
 
+                <!-- Trộn đề TeX -->
+                <a class="tool-card developing" href="/tools/tex-shuffler/" target="_blank" rel="noopener noreferrer">
+                    <span class="badge">Thử nghiệm</span>
+                    <div class="tool-icon">TₑX</div>
+                    <h2>Trộn đề TeX</h2>
+                    <p>Trộn câu và phương án LaTeX, kiểm tra đáp án, xuất ZIP và Excel ánh xạ CLO.</p>
+                    <div class="open-tool">Mở công cụ →</div>
+                </a>
+
                 <!-- Trộn đề CLO -->
                 <a class="tool-card" href="/tools/exam-shuffler/" target="_blank" rel="noopener noreferrer">
                     <div class="tool-icon">🔀</div>
