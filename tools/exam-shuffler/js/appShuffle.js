@@ -17,7 +17,7 @@ import { validateExamSet } from "./utils/validator.js";
 import { applyExamCodeToExam, updateExamCodeInZipParts } from "./docx/examCodeWriter.js";
 import { exportAnswerExcel } from "./excel/excelExporter.js?v=12.10.3";
 import { formatExamDocument } from "./docx/docxFormatter.js?v=12.10.3";
-import { applyPaperSize, formatQuestionProfiles, normalizeWordProfile, getWordProfile } from "./docx/wordPresentation.js?v=12.12.2";
+import { applyPaperSize, formatQuestionProfiles, prepareQuestionProfiles, normalizeWordProfile, getWordProfile } from "./docx/wordPresentation.js?v=12.12.2";
 import { applyPageFooter } from "./docx/pageFooterWriter.js?v=12.6.62";
 
 function cloneNode(node) {
@@ -215,6 +215,7 @@ export async function processExamShuffling(
     const questionSets = examCodes.map(() => {
         let processed = cloneQuestions(rawQuestions);
         if (options.shuffleQuestions !== false) processed = shuffleQuestions(processed);
+        if (options.shuffleChoices !== false) processed=prepareQuestionProfiles(processed,wordProfile);
         if (options.shuffleChoices !== false) processed = shuffleAllChoices(processed,answerWidth,options.answerLayout||"auto",getWordProfile(wordProfile)?.font||null);
         return renumberAllQuestions(processed);
     });
