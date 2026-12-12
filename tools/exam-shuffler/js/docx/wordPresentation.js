@@ -70,6 +70,15 @@ function fontDefault(pr,p){
 const qStart=t=>/^\s*(?:(?:Câu|Question|Q)\s*\d+(?=\s|$|[. :\)–—-])|\d+\s*[.:\)])/.test(t);
 const answerStart=t=>/^\s*[A-D]\s*[.:\)]/.test(t);
 const text=n=>Array.from(n.getElementsByTagNameNS(W,"t")).map(t=>t.textContent).join("");
+export function prepareQuestionProfiles(questions,mode){
+ if(!getWordProfile(mode))return questions;
+ for(const q of questions||[]){
+  q.stem=(q.stem||[]).filter(n=>!plainBlank(n));
+  q.trailing=(q.trailing||[]).filter(n=>!plainBlank(n));
+  q.layoutRows=(q.layoutRows||[]).filter(r=>!r.passthrough||!plainBlank(r.node));
+ }
+ return questions;
+}
 export function formatQuestionProfiles(exam,mode){
  const p=getWordProfile(mode);if(!p)return exam;
  for(const q of exam.questions||[]){
@@ -80,7 +89,7 @@ export function formatQuestionProfiles(exam,mode){
   const trailingCount=(q.trailing||[]).length;
   const bodyEnd=Math.max(0,original.length-trailingCount);
   let started=false,answer=false;
-  q.nodes=original.filter((n,i)=>i>=bodyEnd?!plainBlank(n):!plainBlank(n));
+  q.nodes=original.filter(n=>!plainBlank(n));
   for(let i=0;i<original.length;i++){
    const n=original[i];if(i>=bodyEnd||trailing.has(n)||!is(n,"p")||plainBlank(n))continue;
    const t=text(n);
@@ -93,11 +102,11 @@ export function formatQuestionProfiles(exam,mode){
    styleParagraph(n,p,role);
   }
   const body=original.slice(0,bodyEnd).filter(n=>is(n,"p")&&!plainBlank(n));
+  const firstOption=body.findIndex(x=>answerStart(text(x)));
   // Keep stem through first option; avoid forcing long questions onto a new page.
   for(let i=0;i<body.length;i++){
    const n=body[i];if(has(n,"sectPr"))continue;
-   const pr=props(n,"pPr"),t=text(n);
-   const firstOption=body.findIndex(x=>answerStart(text(x)));
+   const pr=props(n,"pPr");
    const keep=i<body.length-1&&(firstOption<0?i===0:i<firstOption);
    set(pr,"keepNext",{val:keep?1:0},pOrder);
   }
